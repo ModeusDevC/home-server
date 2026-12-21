@@ -2,130 +2,449 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F2EEE6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
   <title>Home Server</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("hs-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="app-header">
+  <div class="app-layout">
+    <!-- Mobile compact top bar -->
+    <header class="mobile-header">
       <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <h1>Home Server</h1>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 10.5L12 4l8 6.5"/>
+            <path d="M6.5 9.5V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9.5"/>
+            <line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/>
+            <line x1="9.5" y1="16.5" x2="12.5" y2="16.5"/>
+          </svg>
+        </span>
+        <span class="brand-title">Home Server</span>
       </div>
-      <nav class="tabs" role="tablist" aria-label="Разделы">
-        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-files" data-tab="files" type="button">
-          Файлы
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-sites" data-tab="sites" type="button">
-          Сайты
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-scripts" data-tab="scripts" type="button">
-          Скрипты
-        </button>
-      </nav>
+      <button id="btn-mobile-theme" class="icon-btn" type="button" aria-label="Переключить тему" title="Переключить тему"></button>
     </header>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <!-- Desktop sidebar -->
+    <aside class="sidebar" aria-label="Навигация">
+      <div class="sidebar-top">
+        <div class="brand brand-desktop">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 10.5L12 4l8 6.5"/>
+              <path d="M6.5 9.5V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9.5"/>
+              <line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/>
+              <line x1="9.5" y1="16.5" x2="12.5" y2="16.5"/>
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <span class="brand-title">Home Server</span>
+            <span class="brand-subtitle">Локальный портал</span>
+          </div>
+        </div>
 
-    <main class="app-main">
+        <nav class="side-nav" role="tablist" aria-label="Разделы">
+          <button class="nav-btn active" role="tab" aria-selected="true" aria-controls="tab-files" data-tab="files" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.6l1.3 1.3a2 2 0 0 0 1.4.6H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <span class="nav-label">Файлы</span>
+          </button>
+
+          <button class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-sites" data-tab="sites" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+              <circle cx="6.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+              <circle cx="9.2" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="nav-label">Сайты</span>
+          </button>
+
+          <button class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-scripts" data-tab="scripts" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+              <path d="M7.5 9.5L11 12.5 7.5 15.5"/>
+              <line x1="13" y1="15.5" x2="16.5" y2="15.5"/>
+            </svg>
+            <span class="nav-label">Скрипты</span>
+            <span id="nav-scripts-dot" class="nav-live-dot" title="Есть запущенные скрипты" hidden></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="theme-caption">Тема</span>
+        <div class="theme-switch" role="group" aria-label="Выбор темы">
+          <button class="theme-btn" type="button" data-theme-choice="system" title="Как в системе" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2"/>
+              <line x1="8" y1="20" x2="16" y2="20"/>
+              <line x1="12" y1="16" x2="12" y2="20"/>
+            </svg>
+            <span>Авто</span>
+          </button>
+          <button class="theme-btn" type="button" data-theme-choice="light" title="Светлая тема" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <line x1="12" y1="2.5" x2="12" y2="5"/>
+              <line x1="12" y1="19" x2="12" y2="21.5"/>
+              <line x1="2.5" y1="12" x2="5" y2="12"/>
+              <line x1="19" y1="12" x2="21.5" y2="12"/>
+              <line x1="5.3" y1="5.3" x2="7.1" y2="7.1"/>
+              <line x1="16.9" y1="16.9" x2="18.7" y2="18.7"/>
+              <line x1="18.7" y1="5.3" x2="16.9" y2="7.1"/>
+              <line x1="7.1" y1="16.9" x2="5.3" y2="18.7"/>
+            </svg>
+            <span>Свет</span>
+          </button>
+          <button class="theme-btn" type="button" data-theme-choice="dark" title="Тёмная тема" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/>
+            </svg>
+            <span>Тьма</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main workspace -->
+    <main class="workspace">
       <!-- Tab 1: Файлы -->
       <section id="tab-files" class="tab-panel active" role="tabpanel">
-        <div class="panel-toolbar">
-          <nav id="breadcrumbs" class="breadcrumbs" aria-label="Путь"></nav>
-          <div class="toolbar-actions">
-            <button id="btn-new-folder" class="btn btn-secondary" type="button">Новая папка</button>
-            <button id="btn-upload" class="btn btn-primary" type="button">Загрузить</button>
-            <input id="file-input" type="file" multiple hidden>
-            <button id="btn-refresh-files" class="btn btn-ghost" type="button" title="Обновить">Обновить</button>
-          </div>
-        </div>
+        <div class="container">
+          <header class="page-header">
+            <div class="page-heading">
+              <nav id="breadcrumbs" class="breadcrumbs" aria-label="Путь"></nav>
+              <span id="files-summary" class="page-meta"></span>
+            </div>
+          </header>
 
-        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Перетащите файлы сюда или нажмите для выбора">
-          <span class="drop-zone-text">Перетащите файлы сюда или нажмите, чтобы выбрать для загрузки</span>
-        </div>
+          <div class="files-toolbar">
+            <div class="search-field">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+              </svg>
+              <input id="files-search" class="search-input" type="search" placeholder="Поиск в папке…" autocomplete="off" spellcheck="false">
+              <button id="files-search-clear" class="search-clear" type="button" aria-label="Очистить поиск" hidden>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                </svg>
+              </button>
+            </div>
 
-        <div id="upload-progress-wrap" class="upload-progress-wrap" hidden>
-          <div class="upload-progress-meta">
-            <span id="upload-status-text">Загрузка…</span>
-            <span id="upload-percent-text">0%</span>
-          </div>
-          <div class="progress-track">
-            <div id="upload-progress-bar" class="progress-bar" style="width: 0%"></div>
-          </div>
-        </div>
+            <div class="toolbar-actions">
+              <button id="btn-new-folder" class="btn btn-secondary" type="button">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 7a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.6l1.3 1.3a2 2 0 0 0 1.4.6H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                  <line x1="12" y1="10.5" x2="12" y2="15.5"/>
+                  <line x1="9.5" y1="13" x2="14.5" y2="13"/>
+                </svg>
+                <span>Новая папка</span>
+              </button>
 
-        <div class="table-wrap">
-          <table class="file-table">
-            <thead>
-              <tr>
-                <th>Имя</th>
-                <th class="col-size">Размер</th>
-                <th class="col-date">Изменён</th>
-                <th class="col-actions">Действия</th>
-              </tr>
-            </thead>
-            <tbody id="file-list"></tbody>
-          </table>
-          <div id="files-empty" class="empty-state" hidden>Папка пуста</div>
+              <button id="btn-upload" class="btn btn-primary" type="button">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 16V4"/>
+                  <path d="M7 9l5-5 5 5"/>
+                  <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                </svg>
+                <span>Загрузить</span>
+              </button>
+              <input id="file-input" type="file" multiple hidden>
+
+              <button id="btn-refresh-files" class="icon-btn" type="button" title="Обновить список" aria-label="Обновить список">
+                <svg class="refresh-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/>
+                  <path d="M4 4v4h4"/>
+                  <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/>
+                  <path d="M20 20v-4h-4"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline New Folder Strip -->
+          <form id="inline-folder-form" class="inline-folder-bar" hidden>
+            <div class="inline-folder-input-wrap">
+              <span class="file-icon icon-folder" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.6l1.3 1.3a2 2 0 0 0 1.4.6H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                </svg>
+              </span>
+              <input id="inline-folder-input" class="inline-folder-input" type="text" placeholder="Название папки…" autocomplete="off" spellcheck="false" maxlength="255">
+            </div>
+            <div class="inline-folder-actions">
+              <button class="btn btn-primary btn-sm" type="submit">Создать</button>
+              <button id="btn-cancel-folder" class="btn btn-ghost btn-sm" type="button">Отмена</button>
+            </div>
+          </form>
+
+          <!-- Upload Progress -->
+          <div id="upload-progress-wrap" class="upload-progress-card" hidden>
+            <div class="upload-progress-meta">
+              <span id="upload-status-text" class="upload-status-text">Загрузка…</span>
+              <span id="upload-percent-text" class="tabular">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="upload-progress-bar" class="progress-bar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- File List Card -->
+          <div class="surface-card table-card">
+            <div class="table-scroll">
+              <table class="file-table">
+                <thead>
+                  <tr>
+                    <th>
+                      <button class="sort-btn active" type="button" data-sort="name">
+                        <span>Имя</span>
+                        <span class="sort-indicator" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th class="col-size">
+                      <button class="sort-btn" type="button" data-sort="size">
+                        <span>Размер</span>
+                        <span class="sort-indicator" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th class="col-date">
+                      <button class="sort-btn" type="button" data-sort="modified">
+                        <span>Изменён</span>
+                        <span class="sort-indicator" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th class="col-actions"><span class="sr-only">Действия</span></th>
+                  </tr>
+                </thead>
+                <tbody id="file-list"></tbody>
+              </table>
+            </div>
+
+            <div id="files-empty" class="empty-state" hidden>
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.6l1.3 1.3a2 2 0 0 0 1.4.6H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                </svg>
+              </div>
+              <p id="files-empty-title" class="empty-title">В этой папке пока пусто</p>
+              <p id="files-empty-desc" class="empty-desc">Перетащите файлы прямо в окно браузера или выберите их вручную.</p>
+              <button id="btn-empty-upload" class="btn btn-secondary" type="button">Выбрать файлы</button>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- Tab 2: Сайты -->
       <section id="tab-sites" class="tab-panel" role="tabpanel" hidden>
-        <div class="panel-toolbar">
-          <div class="panel-heading">
-            <h2>Сайты</h2>
-            <span class="muted">Папки с <code>index.html</code> в <code>data/sites/</code></span>
-          </div>
-          <div class="toolbar-actions">
-            <button id="btn-refresh-sites" class="btn btn-ghost" type="button">Обновить</button>
-          </div>
-        </div>
+        <div class="container">
+          <header class="page-header page-header-split">
+            <div class="page-heading">
+              <div class="title-row">
+                <h1 class="page-title">Сайты</h1>
+                <code class="path-pill">data/sites/</code>
+              </div>
+              <p id="sites-summary" class="page-meta">Папки с index.html автоматически появляются здесь.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-refresh-sites" class="icon-btn" type="button" title="Обновить список" aria-label="Обновить список">
+                <svg class="refresh-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/>
+                  <path d="M4 4v4h4"/>
+                  <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/>
+                  <path d="M20 20v-4h-4"/>
+                </svg>
+              </button>
+            </div>
+          </header>
 
-        <div id="sites-grid" class="sites-grid"></div>
-        <div id="sites-empty" class="empty-state" hidden>
-          Сайты не найдены. Добавьте папку с <code>index.html</code> в <code>data/sites/</code>.
+          <div id="sites-grid" class="sites-grid"></div>
+
+          <div id="sites-empty" class="surface-card empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+                <line x1="3" y1="9" x2="21" y2="9"/>
+              </svg>
+            </div>
+            <p class="empty-title">Сайты не найдены</p>
+            <p class="empty-desc">Добавьте папку с файлом <code>index.html</code> в <code>data/sites/</code> на сервере.</p>
+          </div>
         </div>
       </section>
 
       <!-- Tab 3: Скрипты -->
       <section id="tab-scripts" class="tab-panel" role="tabpanel" hidden>
-        <div class="panel-toolbar">
-          <div class="panel-heading">
-            <h2>Скрипты</h2>
-            <span class="muted">Файлы <code>*.py</code> в <code>data/scripts/</code></span>
-          </div>
-          <div class="toolbar-actions">
-            <button id="btn-refresh-scripts" class="btn btn-ghost" type="button">Обновить</button>
-          </div>
-        </div>
-
-        <div class="scripts-layout">
-          <div class="scripts-sidebar">
-            <div id="scripts-list" class="scripts-list"></div>
-            <div id="scripts-empty" class="empty-state" hidden>
-              Скрипты не найдены. Добавьте <code>*.py</code> файл в <code>data/scripts/</code>.
-            </div>
-          </div>
-
-          <div class="terminal-panel">
-            <div class="terminal-header">
-              <div class="terminal-title-group">
-                <span id="terminal-script-name" class="terminal-title">Выберите скрипт</span>
-                <span id="terminal-script-status" class="badge" hidden></span>
+        <div class="container container-wide">
+          <header class="page-header page-header-split">
+            <div class="page-heading">
+              <div class="title-row">
+                <h1 class="page-title">Скрипты</h1>
+                <code class="path-pill">data/scripts/</code>
               </div>
-              <div class="terminal-controls">
-                <span id="ws-status" class="ws-status">отключено</span>
-                <button id="btn-clear-terminal" class="btn btn-ghost btn-sm" type="button">Очистить</button>
+              <p id="scripts-summary" class="page-meta">Запуск Python-файлов и просмотр вывода в реальном времени.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-refresh-scripts" class="icon-btn" type="button" title="Обновить список" aria-label="Обновить список">
+                <svg class="refresh-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/>
+                  <path d="M4 4v4h4"/>
+                  <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/>
+                  <path d="M20 20v-4h-4"/>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="scripts-layout">
+            <!-- Scripts sidebar list -->
+            <div class="surface-card scripts-list-card">
+              <div id="scripts-list" class="scripts-list"></div>
+              <div id="scripts-empty" class="empty-state empty-compact" hidden>
+                <p class="empty-title">Скрипты не найдены</p>
+                <p class="empty-desc">Добавьте <code>*.py</code> файл в <code>data/scripts/</code>.</p>
               </div>
             </div>
-            <pre id="terminal-output" class="terminal-output" aria-live="off">Выберите скрипт слева, чтобы открыть live-логи.</pre>
+
+            <!-- Live terminal console -->
+            <div class="terminal-card">
+              <div class="terminal-header">
+                <div class="terminal-title-group">
+                  <span id="terminal-script-name" class="terminal-title">Выберите скрипт</span>
+                  <span id="terminal-script-status" class="badge" hidden></span>
+                </div>
+                <div class="terminal-header-actions">
+                  <span id="ws-status" class="ws-indicator" title="Состояние WebSocket">
+                    <span class="ws-dot" aria-hidden="true"></span>
+                    <span id="ws-status-text">отключено</span>
+                  </span>
+                  <button id="btn-terminal-toggle" class="btn btn-sm terminal-run-btn" type="button" hidden></button>
+                </div>
+              </div>
+
+              <div class="terminal-toolbar">
+                <div class="terminal-filter-wrap">
+                  <svg class="terminal-filter-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                  </svg>
+                  <input id="terminal-filter" class="terminal-filter-input" type="search" placeholder="Фильтр строк…" autocomplete="off" spellcheck="false" disabled>
+                  <span id="terminal-filter-count" class="terminal-filter-count tabular" hidden></span>
+                </div>
+
+                <div class="terminal-utility-btns">
+                  <button id="btn-copy-logs" class="terminal-util-btn" type="button" disabled title="Копировать логи">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="11" height="11" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span>Копировать</span>
+                  </button>
+                  <button id="btn-clear-terminal" class="terminal-util-btn" type="button" disabled title="Очистить окно вывода">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 6h18"/>
+                      <path d="M8 6V4h8v2"/>
+                      <path d="M6 6l1 14h10l1-14"/>
+                    </svg>
+                    <span>Очистить</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="terminal-body">
+                <pre id="terminal-output" class="terminal-output is-empty" aria-live="off">Выберите скрипт из списка, чтобы открыть поток логов.</pre>
+                <button id="btn-scroll-bottom" class="scroll-bottom-btn" type="button" hidden>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14"/>
+                    <path d="M6 13l6 6 6-6"/>
+                  </svg>
+                  <span>К новым строкам</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
     </main>
+
+    <!-- Mobile bottom navigation -->
+    <nav class="mobile-nav" role="tablist" aria-label="Разделы">
+      <button class="mobile-nav-btn active" role="tab" aria-selected="true" data-tab="files" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.6l1.3 1.3a2 2 0 0 0 1.4.6H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        </svg>
+        <span>Файлы</span>
+      </button>
+
+      <button class="mobile-nav-btn" role="tab" aria-selected="false" data-tab="sites" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <circle cx="6.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+          <circle cx="9.2" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Сайты</span>
+      </button>
+
+      <button class="mobile-nav-btn" role="tab" aria-selected="false" data-tab="scripts" type="button">
+        <span class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+            <path d="M7.5 9.5L11 12.5 7.5 15.5"/>
+            <line x1="13" y1="15.5" x2="16.5" y2="15.5"/>
+          </svg>
+          <span id="mobile-scripts-dot" class="nav-live-dot mobile-dot" hidden></span>
+        </span>
+        <span>Скрипты</span>
+      </button>
+    </nav>
   </div>
+
+  <!-- Full-window drag & drop overlay -->
+  <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-overlay-frame">
+      <div class="drop-overlay-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4"/>
+          <path d="M7 9l5-5 5 5"/>
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+      </div>
+      <p class="drop-overlay-title">Отпустите, чтобы загрузить</p>
+      <p id="drop-overlay-target" class="drop-overlay-target">в папку «Файлы»</p>
+    </div>
+  </div>
+
+  <!-- Custom confirmation dialog -->
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <form method="dialog" class="dialog-content">
+      <h2 id="confirm-title" class="dialog-title">Подтвердите действие</h2>
+      <p id="confirm-message" class="dialog-message"></p>
+      <div class="dialog-actions">
+        <button id="confirm-cancel" class="btn btn-secondary" type="submit" value="cancel">Отмена</button>
+        <button id="confirm-ok" class="btn btn-danger-solid" type="submit" value="confirm">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="/static/app.js"></script>
 </body>

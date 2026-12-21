@@ -4,72 +4,176 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hello — Home Server</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("hs-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #f6f8fa;
-      --card: #ffffff;
-      --text: #1f2328;
-      --muted: #59636e;
-      --accent: #0969da;
-      --border: #d0d7de;
+      color-scheme: light;
+      --bg: #FAF8F4;
+      --card: #FFFFFF;
+      --sunken: #EFEBE2;
+      --text: #1E1C19;
+      --muted: #666057;
+      --accent: #C25632;
+      --accent-hover: #A94726;
+      --accent-btn: #C25632;
+      --accent-btn-hover: #A94726;
+      --border: #E5DFD4;
+      --shadow: 0 2px 10px rgba(30, 28, 25, 0.05), 0 1px 2px rgba(30, 28, 25, 0.03);
+      --font-sans: "Inter", "SF Pro Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", ui-monospace, Consolas, monospace;
     }
+
     @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0d1117;
-        --card: #161b22;
-        --text: #e6edf3;
-        --muted: #8b949e;
-        --accent: #58a6ff;
-        --border: #30363d;
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #1B1917;
+        --card: #22201C;
+        --sunken: #161512;
+        --text: #ECE8E0;
+        --muted: #A59E93;
+        --accent: #DE7552;
+        --accent-hover: #EA8766;
+        --accent-btn: #B8502D;
+        --accent-btn-hover: #C85B36;
+        --border: #332F29;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.30);
       }
     }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #1B1917;
+      --card: #22201C;
+      --sunken: #161512;
+      --text: #ECE8E0;
+      --muted: #A59E93;
+      --accent: #DE7552;
+      --accent-hover: #EA8766;
+      --accent-btn: #B8502D;
+      --accent-btn-hover: #C85B36;
+      --border: #332F29;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.30);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
-      padding: 1.5rem;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
     }
+
     main {
       max-width: 480px;
       width: 100%;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-      box-sizing: border-box;
+      border-radius: 16px;
+      padding: 36px 34px 32px;
+      box-shadow: var(--shadow);
     }
+
+    .mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--accent-btn);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(169, 71, 38, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
     h1 {
-      margin: 0 0 0.75rem;
-      font-size: 1.5rem;
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
     }
+
     p {
-      margin: 0 0 1rem;
-      line-height: 1.5;
+      margin: 0 0 24px;
+      font-size: 14.5px;
+      line-height: 1.6;
       color: var(--muted);
     }
+
     code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--sunken);
       color: var(--text);
+      padding: 2px 6px;
+      border-radius: 5px;
     }
-    a {
-      color: var(--accent);
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 9px;
+      background: var(--accent-btn);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 550;
       text-decoration: none;
+      transition: background 0.15s ease;
     }
-    a:hover {
-      text-decoration: underline;
+
+    .back-btn:hover {
+      background: var(--accent-btn-hover);
     }
   </style>
 </head>
 <body>
   <main>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 10.5L12 4l8 6.5"/>
+        <path d="M6.5 9.5V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9.5"/>
+        <line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/>
+        <line x1="9.5" y1="16.5" x2="12.5" y2="16.5"/>
+      </svg>
+    </div>
+    <div class="eyebrow">/sites/hello/</div>
     <h1>Static hosting works</h1>
-    <p>This demo page is served directly from <code>data/sites/hello/index.html</code> by Home Server with no external dependencies.</p>
-    <p><a href="/">Back to Home Server</a></p>
+    <p>This demo page is served directly from <code>data/sites/hello/index.html</code> by Home Server — fully offline with no external dependencies.</p>
+    <a class="back-btn" href="/">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"/>
+        <path d="M11 6l-6 6 6 6"/>
+      </svg>
+      <span>Back to Home Server</span>
+    </a>
   </main>
 </body>
 </html>
