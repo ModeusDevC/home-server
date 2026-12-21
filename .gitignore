@@ -16,3 +16,9 @@ data/sites/*
 !data/scripts/
 data/scripts/*
 !data/scripts/demo.py
+
+# other
+.obsidian/
+AGENTS.md
+PLAN.md
+LEARNING_MAP.md
