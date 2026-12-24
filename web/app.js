@@ -69,6 +69,10 @@
     filesQuery: "",
     sortKey: "name",
     sortDir: "asc",
+    selectedPaths: new Set(),
+    lastSelectedIndex: null,
+    bulkDeleting: false,
+    bulkDownloading: false,
     uploading: false,
     dragDepth: 0,
     scripts: [],
@@ -122,6 +126,14 @@
   const uploadStatusText = document.getElementById("upload-status-text");
   const uploadPercentText = document.getElementById("upload-percent-text");
   const uploadProgressBar = document.getElementById("upload-progress-bar");
+  const bulkActionBar = document.getElementById("bulk-action-bar");
+  const bulkSelectionCount = document.getElementById("bulk-selection-count");
+  const bulkSelectionMeta = document.getElementById("bulk-selection-meta");
+  const btnBulkDownload = document.getElementById("btn-bulk-download");
+  const btnBulkDownloadLabel = document.getElementById("btn-bulk-download-label");
+  const btnBulkDelete = document.getElementById("btn-bulk-delete");
+  const btnBulkClear = document.getElementById("btn-bulk-clear");
+  const selectAllCheckbox = document.getElementById("files-select-all");
   const sortButtons = document.querySelectorAll(".sort-btn");
   const fileListEl = document.getElementById("file-list");
   const filesEmptyEl = document.getElementById("files-empty");
@@ -587,12 +599,125 @@
     filesSummaryEl.textContent = parts.join(" · ");
   }
 
+  function getItemPath(item) {
+    return item.path || joinRelPath(state.currentPath, item.name);
+  }
+
+  function pruneSelection(validItems) {
+    const validSet = new Set(validItems.map((item) => getItemPath(item)));
+    let changed = false;
+    for (const p of Array.from(state.selectedPaths)) {
+      if (!validSet.has(p)) {
+        state.selectedPaths.delete(p);
+        changed = true;
+      }
+    }
+    if (changed || state.selectedPaths.size === 0) {
+      state.lastSelectedIndex = null;
+    }
+  }
+
+  function clearSelection(sync = true) {
+    state.selectedPaths.clear();
+    state.lastSelectedIndex = null;
+    if (sync) syncSelectionUI();
+  }
+
+  function syncSelectionUI(visibleItems = getFilteredAndSortedItems()) {
+    const rows = fileListEl.querySelectorAll("tr[data-path]");
+    rows.forEach((tr) => {
+      const path = tr.dataset.path;
+      const isSelected = state.selectedPaths.has(path);
+      tr.classList.toggle("is-selected", isSelected);
+      const cb = tr.querySelector(".file-checkbox");
+      if (cb) cb.checked = isSelected;
+    });
+
+    const selectedItems = visibleItems.filter((item) =>
+      state.selectedPaths.has(getItemPath(item))
+    );
+
+    if (selectAllCheckbox) {
+      selectAllCheckbox.disabled = visibleItems.length === 0;
+      selectAllCheckbox.checked =
+        visibleItems.length > 0 && selectedItems.length === visibleItems.length;
+      selectAllCheckbox.indeterminate =
+        selectedItems.length > 0 && selectedItems.length < visibleItems.length;
+    }
+
+    if (selectedItems.length === 0) {
+      bulkActionBar.hidden = true;
+      bulkSelectionMeta.hidden = true;
+      bulkSelectionMeta.textContent = "";
+      return;
+    }
+
+    const files = [];
+    const dirs = [];
+    let totalFileSize = 0;
+    selectedItems.forEach((item) => {
+      if (item.type === "dir") {
+        dirs.push(item);
+      } else {
+        files.push(item);
+        totalFileSize += Number(item.size) || 0;
+      }
+    });
+
+    bulkActionBar.hidden = false;
+    bulkSelectionCount.textContent = `Выбрано: ${selectedItems.length}`;
+
+    if (dirs.length === 0) {
+      bulkSelectionMeta.textContent = formatSize(totalFileSize);
+      bulkSelectionMeta.hidden = false;
+    } else if (files.length === 0) {
+      bulkSelectionMeta.textContent = `${dirs.length} ${pluralize(
+        dirs.length,
+        "папка",
+        "папки",
+        "папок"
+      )}`;
+      bulkSelectionMeta.hidden = false;
+    } else {
+      bulkSelectionMeta.textContent = `${files.length} ${pluralize(
+        files.length,
+        "файл",
+        "файла",
+        "файлов"
+      )} (${formatSize(totalFileSize)}), ${dirs.length} ${pluralize(
+        dirs.length,
+        "папка",
+        "папки",
+        "папок"
+      )}`;
+      bulkSelectionMeta.hidden = false;
+    }
+
+    btnBulkDownload.disabled =
+      files.length === 0 || state.bulkDeleting || state.bulkDownloading;
+    btnBulkDownload.title =
+      files.length === 0 ? "Папки не скачиваются — выберите файлы" : "";
+    if (files.length === 0) {
+      btnBulkDownloadLabel.textContent = "Скачать";
+    } else if (dirs.length > 0) {
+      btnBulkDownloadLabel.textContent = `Скачать файлы (${files.length})`;
+    } else if (files.length > 1) {
+      btnBulkDownloadLabel.textContent = `Скачать (${files.length})`;
+    } else {
+      btnBulkDownloadLabel.textContent = "Скачать";
+    }
+
+    btnBulkDelete.disabled = state.bulkDeleting;
+    btnBulkClear.disabled = state.bulkDeleting;
+  }
+
   function renderFileList() {
     fileListEl.textContent = "";
     const relPath = state.currentPath;
     const visible = getFilteredAndSortedItems();
     const query = state.filesQuery.trim();
 
+    pruneSelection(visible);
     updateSortHeaders();
     updateFilesSummary(visible);
 
@@ -600,6 +725,10 @@
     if (relPath && !query) {
       const tr = document.createElement("tr");
       tr.className = "is-folder";
+
+      const tdCheckEmpty = document.createElement("td");
+      tdCheckEmpty.className = "col-check";
+
       const td = document.createElement("td");
       td.colSpan = 4;
 
@@ -624,7 +753,7 @@
 
       wrap.append(icon, btn);
       td.appendChild(wrap);
-      tr.appendChild(td);
+      tr.append(tdCheckEmpty, td);
       fileListEl.appendChild(tr);
     }
 
@@ -639,17 +768,65 @@
         filesEmptyDesc.textContent = "Перетащите файлы прямо в окно браузера или выберите их вручную.";
         btnEmptyUpload.hidden = false;
       }
+      syncSelectionUI(visible);
       return;
     }
 
     filesEmptyEl.hidden = true;
 
-    visible.forEach((item) => {
+    visible.forEach((item, idx) => {
       const isDir = item.type === "dir";
-      const itemPath = item.path || joinRelPath(relPath, item.name);
+      const itemPath = getItemPath(item);
+      const isSelected = state.selectedPaths.has(itemPath);
 
       const tr = document.createElement("tr");
-      if (isDir) tr.className = "is-folder";
+      tr.dataset.path = itemPath;
+      if (isDir) tr.classList.add("is-folder");
+      if (isSelected) tr.classList.add("is-selected");
+
+      // Checkbox column
+      const tdCheck = document.createElement("td");
+      tdCheck.className = "col-check";
+      const checkLabel = document.createElement("label");
+      checkLabel.className = "checkbox-hit";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "file-checkbox";
+      cb.dataset.path = itemPath;
+      cb.checked = isSelected;
+      cb.setAttribute("aria-label", `Выбрать ${item.name}`);
+
+      cb.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (
+          ev.shiftKey &&
+          state.lastSelectedIndex !== null &&
+          state.lastSelectedIndex < visible.length
+        ) {
+          const start = Math.min(state.lastSelectedIndex, idx);
+          const end = Math.max(state.lastSelectedIndex, idx);
+          for (let i = start; i <= end; i += 1) {
+            const p = getItemPath(visible[i]);
+            if (cb.checked) state.selectedPaths.add(p);
+            else state.selectedPaths.delete(p);
+          }
+        } else if (cb.checked) {
+          state.selectedPaths.add(itemPath);
+        } else {
+          state.selectedPaths.delete(itemPath);
+        }
+        state.lastSelectedIndex = idx;
+        syncSelectionUI(visible);
+      });
+
+      checkLabel.addEventListener("click", (ev) => ev.stopPropagation());
+      tdCheck.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (ev.target === tdCheck) cb.click();
+      });
+
+      checkLabel.appendChild(cb);
+      tdCheck.appendChild(checkLabel);
 
       // Name column
       const tdName = document.createElement("td");
@@ -672,7 +849,7 @@
           openFolder();
         });
         tr.addEventListener("click", (ev) => {
-          if (ev.target.closest(".row-actions")) return;
+          if (ev.target.closest(".row-actions, .col-check")) return;
           openFolder();
         });
         nameWrap.append(icon, folderBtn);
@@ -724,16 +901,26 @@
       actionsWrap.appendChild(delBtn);
 
       tdActions.appendChild(actionsWrap);
-      tr.append(tdName, tdSize, tdDate, tdActions);
+      tr.append(tdCheck, tdName, tdSize, tdDate, tdActions);
       fileListEl.appendChild(tr);
     });
+
+    syncSelectionUI(visible);
   }
 
   async function loadFiles(relPath = "", allowFallback = true) {
+    const prevPath = state.currentPath;
     try {
       const data = await apiJson(`/api/storage/list?path=${encodeURIComponent(relPath)}`);
-      state.currentPath = data.path || "";
+      const nextPath = data.path || "";
+      state.currentPath = nextPath;
       state.filesItems = Array.isArray(data.items) ? data.items : [];
+      if (nextPath !== prevPath) {
+        state.selectedPaths.clear();
+        state.lastSelectedIndex = null;
+      } else {
+        pruneSelection(state.filesItems);
+      }
       renderBreadcrumbs(state.currentPath);
       renderFileList();
     } catch (err) {
@@ -757,8 +944,32 @@
         state.sortKey = key;
         state.sortDir = key === "modified" ? "desc" : "asc";
       }
+      state.lastSelectedIndex = null;
       renderFileList();
     });
+  });
+
+  // Select all & bulk actions
+  selectAllCheckbox.addEventListener("change", () => {
+    const visible = getFilteredAndSortedItems();
+    if (selectAllCheckbox.checked) {
+      visible.forEach((item) => state.selectedPaths.add(getItemPath(item)));
+    } else {
+      state.selectedPaths.clear();
+    }
+    state.lastSelectedIndex = null;
+    syncSelectionUI(visible);
+  });
+
+  btnBulkClear.addEventListener("click", () => clearSelection(true));
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    if (state.activeTab !== "files" || state.selectedPaths.size === 0) return;
+    if (confirmDialog.open) return;
+    const tag = document.activeElement ? document.activeElement.tagName : "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    clearSelection(true);
   });
 
   // Search filter
@@ -848,12 +1059,135 @@
       await apiJson(`/api/storage/delete?path=${encodeURIComponent(itemPath)}`, {
         method: "DELETE",
       });
+      state.selectedPaths.delete(itemPath);
       showToast(`Удалено: ${item.name}`, "success");
       await loadFiles(state.currentPath);
     } catch (err) {
       showToast(`Ошибка удаления: ${err.message}`, "error");
     }
   }
+
+  function triggerFileDownload(item) {
+    const itemPath = getItemPath(item);
+    const link = document.createElement("a");
+    link.href = `/api/storage/download?path=${encodeURIComponent(itemPath)}`;
+    link.setAttribute("download", item.name);
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  async function handleBulkDownload() {
+    if (state.bulkDownloading || state.bulkDeleting) return;
+    const selectedItems = getFilteredAndSortedItems().filter((item) =>
+      state.selectedPaths.has(getItemPath(item))
+    );
+    const files = selectedItems.filter((item) => item.type !== "dir");
+    const dirs = selectedItems.filter((item) => item.type === "dir");
+
+    if (files.length === 0) {
+      showToast("Выберите хотя бы один файл (папки не скачиваются)");
+      return;
+    }
+
+    state.bulkDownloading = true;
+    syncSelectionUI();
+    try {
+      for (let i = 0; i < files.length; i += 1) {
+        if (i > 0) {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        triggerFileDownload(files[i]);
+      }
+
+      if (dirs.length > 0) {
+        showToast(
+          `Скачивание файлов: ${files.length} (папки пропущены: ${dirs.length})`,
+          "success"
+        );
+      } else if (files.length === 1) {
+        showToast(`Скачивание: ${files[0].name}`, "success");
+      } else {
+        showToast(`Запущено скачивание файлов: ${files.length}`, "success");
+      }
+    } finally {
+      state.bulkDownloading = false;
+      syncSelectionUI();
+    }
+  }
+
+  async function handleBulkDelete() {
+    if (state.bulkDeleting) return;
+    const selectedItems = getFilteredAndSortedItems().filter((item) =>
+      state.selectedPaths.has(getItemPath(item))
+    );
+    if (selectedItems.length === 0) return;
+
+    if (selectedItems.length === 1) {
+      const only = selectedItems[0];
+      await handleDeleteItem(only, getItemPath(only));
+      return;
+    }
+
+    const dirsCount = selectedItems.filter((item) => item.type === "dir").length;
+    const filesCount = selectedItems.length - dirsCount;
+
+    const parts = [];
+    if (filesCount > 0) {
+      parts.push(`${filesCount} ${pluralize(filesCount, "файл", "файла", "файлов")}`);
+    }
+    if (dirsCount > 0) {
+      parts.push(`${dirsCount} ${pluralize(dirsCount, "папка", "папки", "папок")}`);
+    }
+
+    const message =
+      dirsCount > 0
+        ? `Будут удалены безвозвратно: ${parts.join(" и ")} (папки — вместе со всем содержимым).`
+        : `Будут удалены безвозвратно: ${parts.join(" и ")}.`;
+
+    const confirmed = await showConfirm({
+      title: `Удалить выбранное (${selectedItems.length})?`,
+      message,
+      okLabel: `Удалить (${selectedItems.length})`,
+    });
+    if (!confirmed) return;
+
+    state.bulkDeleting = true;
+    syncSelectionUI();
+
+    let deletedCount = 0;
+    let failedCount = 0;
+    try {
+      for (const item of selectedItems) {
+        const itemPath = getItemPath(item);
+        try {
+          await apiJson(`/api/storage/delete?path=${encodeURIComponent(itemPath)}`, {
+            method: "DELETE",
+          });
+          state.selectedPaths.delete(itemPath);
+          deletedCount += 1;
+        } catch {
+          failedCount += 1;
+        }
+      }
+
+      if (failedCount === 0) {
+        showToast(`Удалено элементов: ${deletedCount}`, "success");
+      } else {
+        showToast(
+          `Удалено: ${deletedCount}, ошибок: ${failedCount}`,
+          "error"
+        );
+      }
+    } finally {
+      state.bulkDeleting = false;
+      await loadFiles(state.currentPath);
+    }
+  }
+
+  btnBulkDownload.addEventListener("click", handleBulkDownload);
+  btnBulkDelete.addEventListener("click", handleBulkDelete);
 
   function uploadSingleFile(file, destPath, index, total) {
     return new Promise((resolve, reject) => {

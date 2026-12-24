@@ -671,6 +671,17 @@ code {
   background: var(--danger-hover);
 }
 
+.btn-danger-soft {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.btn-danger-soft:hover:not(:disabled) {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
 .icon-btn {
   appearance: none;
   width: 38px;
@@ -904,6 +915,59 @@ code {
   transition: width 0.12s linear;
 }
 
+/* --- Bulk Selection Action Bar --- */
+.bulk-action-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  background: var(--surface);
+  border: 1px solid var(--accent-ring);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm);
+  animation: fadeSlideIn 0.16s ease;
+}
+
+.bulk-action-bar[hidden] {
+  display: none;
+}
+
+.bulk-action-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.bulk-selection-count {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bulk-selection-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.bulk-selection-meta[hidden] {
+  display: none;
+}
+
+.bulk-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 /* --- File Table --- */
 .table-card {
   overflow: hidden;
@@ -951,6 +1015,84 @@ code {
 
 .file-table tbody tr.is-folder {
   cursor: pointer;
+}
+
+.file-table tbody tr.is-selected {
+  background: var(--accent-soft);
+}
+
+.file-table tbody tr.is-selected:hover {
+  background: var(--accent-soft);
+}
+
+.col-check {
+  width: 44px;
+  padding-right: 4px !important;
+  text-align: center;
+}
+
+.checkbox-hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -5px 0 -5px -5px;
+  border-radius: 7px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.file-checkbox {
+  appearance: none;
+  position: relative;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  border-radius: 5px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.file-checkbox:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.file-checkbox:checked,
+.file-checkbox:indeterminate {
+  background: var(--accent-btn);
+  border-color: var(--accent-btn);
+}
+
+.file-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 5px;
+  height: 8.5px;
+  border: solid #FFFFFF;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.file-checkbox:indeterminate::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 6px;
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: #FFFFFF;
+}
+
+.file-checkbox:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .sort-btn {
@@ -2034,26 +2176,46 @@ code {
     flex: 1;
   }
 
+  .bulk-action-bar {
+    top: calc(var(--mobile-header-h) + 8px);
+    padding: 10px 12px;
+  }
+
+  .bulk-action-buttons {
+    width: 100%;
+  }
+
+  .bulk-action-buttons .btn-secondary,
+  .bulk-action-buttons .btn-danger-soft {
+    flex: 1 1 auto;
+  }
+
+  .col-check {
+    width: 36px;
+    padding-left: 8px !important;
+    padding-right: 2px !important;
+  }
+
   .col-date {
     display: none;
   }
 
   .col-size {
-    width: 82px;
+    width: 72px;
   }
 
   .col-actions {
-    width: 78px;
+    width: 72px;
   }
 
   .file-table th,
   .file-table td {
-    padding: 12px 12px;
+    padding: 12px 8px;
   }
 
   .item-name-cell {
-    gap: 10px;
-    min-width: 120px;
+    gap: 8px;
+    min-width: 100px;
   }
 
   .row-actions {

@@ -206,12 +206,44 @@
             </div>
           </div>
 
+          <!-- Bulk Selection Action Bar -->
+          <div id="bulk-action-bar" class="bulk-action-bar" hidden>
+            <div class="bulk-action-info">
+              <span id="bulk-selection-count" class="bulk-selection-count tabular">Выбрано: 0</span>
+              <span id="bulk-selection-meta" class="bulk-selection-meta tabular" hidden></span>
+            </div>
+            <div class="bulk-action-buttons">
+              <button id="btn-bulk-download" class="btn btn-secondary btn-sm" type="button">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 4v12"/>
+                  <path d="M7 11l5 5 5-5"/>
+                  <path d="M4 20h16"/>
+                </svg>
+                <span id="btn-bulk-download-label">Скачать</span>
+              </button>
+              <button id="btn-bulk-delete" class="btn btn-danger-soft btn-sm" type="button">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18"/>
+                  <path d="M8 6V4h8v2"/>
+                  <path d="M6 6l1 14h10l1-14"/>
+                </svg>
+                <span>Удалить</span>
+              </button>
+              <button id="btn-bulk-clear" class="btn btn-ghost btn-sm" type="button" title="Снять выделение (Esc)">Снять выбор</button>
+            </div>
+          </div>
+
           <!-- File List Card -->
           <div class="surface-card table-card">
             <div class="table-scroll">
               <table class="file-table">
                 <thead>
                   <tr>
+                    <th class="col-check">
+                      <label class="checkbox-hit" title="Выбрать всё">
+                        <input id="files-select-all" class="file-checkbox" type="checkbox" aria-label="Выбрать все элементы">
+                      </label>
+                    </th>
                     <th>
                       <button class="sort-btn active" type="button" data-sort="name">
                         <span>Имя</span>
